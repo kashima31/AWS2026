@@ -13,40 +13,40 @@ public class Dealer {
 	 * @return 引いたカードを返す
 	 */
 	public static Card drow(List<Card> trump) {
-		
+
 		Card card = trump.remove(0);
-		
+
 		System.out.println("引いたカードは" + card.getSuit() + "の" + Card.DisplayNum(card));
 		System.out.println();
-		
+
 		return card;
-		
+
 	}
-	
+
 	/**
 	 * 親のカードと子のカードを比較し結果を返す
 	 * @param parentCard 親のカード
 	 * @param chaildCard 子のカード
 	 * @return　比較結果
 	 */
-	public static Expectation Comparison (Card parentCard ,Card childCard) {
-		
+	public static Expectation Comparison(Card parentCard, Card childCard) {
+
 		int parent = ComparisonNum(parentCard);
 		int child = ComparisonNum(childCard);
-		
-		if(child >= parent) {
+
+		if (child >= parent) {
 			System.out.println("子のカードのほうが大きいです");
-			
+
 			return Expectation.HIGH;
-		}else if(child <= parent) {
+		} else if (child <= parent) {
 			System.out.println("子のカードのほうが小さいです");
 			return Expectation.LOW;
 		}
 		System.out.println("どちらのカードも同じ値です");
 		return Expectation.EQUAL;
-		
+
 	}
-	
+
 	/**
 	* カードの比較用の数値を取得する。
 	* エース(A)は最も強いカードとして扱うため、14に変換して返す。
@@ -61,15 +61,12 @@ public class Dealer {
 
 		return card.getNumber();
 	}
-	
+
 	/**
 	* カードの数値を表示用の値に変換する。
 	*
 	* @param card 比較対象のカード
 	* @return 表示用の値を返す
 	*/
-	
-	
-	
 
 }

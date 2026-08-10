@@ -7,7 +7,7 @@ public enum Expectation{
 	;
 	
 	private int val;
-	
+
 	private Expectation(int val) {
 		this.val = val;
 	}
