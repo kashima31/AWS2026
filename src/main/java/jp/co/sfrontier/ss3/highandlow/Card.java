@@ -7,22 +7,21 @@ public class Card {
 	public enum Suit {
 		SPADE(1), DIA(2), CLUB(3), HEART(4),
 		;
+		private int suitVal;
 
-		private int val;
-
-		private Suit(int val) {
-			this.val = val;
+		private Suit(int suitVal) {
+			this.suitVal = suitVal;
 		}
 
-		public int getVal() {
-			return val;
+		public int getsuitVal() {
+			return suitVal;
 		}
 
 	}
 
-	private Suit suit;
+	final private Suit suit;
 
-	private int number;
+	final private int number;
 
 	public Card(Suit suit, int number) {
 		super();
@@ -40,10 +39,10 @@ public class Card {
 	}
 
 	/**
-	 * A,J,Q,Kには対応する文字列を返し、それ以外は数字を返す。。
+	 * A,J,Q,Kには対応する文字列を返し、それ以外の数字は文字列に変換して返す。
 	 * @return 表示用のカードの値
 	 */
-	public String displayNum() {
+	public String getDisplayValue() {
 		switch (number) {
 		case 1:
 			return "A";

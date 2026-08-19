@@ -1,11 +1,28 @@
 package jp.co.sfrontier.ss3.highandlow;
 
 /**
-2
 * プレイヤーが入力した予想を保持する。<br>
-3
 */
 public class Player {
+	/**
+	 * プレイヤーの予想を管理する列挙型<br>
+	 * 
+	*/
+	public enum Expectation {
+		HIGH(1), EQUAL(2), LOW(3),
+		;
+
+		private int expectVal;
+
+		private Expectation(int expectVal) {
+			this.expectVal = expectVal;
+		}
+
+		public int expectVal() {
+			return expectVal;
+		}
+
+	}
 
 	private Expectation expectation;
 
