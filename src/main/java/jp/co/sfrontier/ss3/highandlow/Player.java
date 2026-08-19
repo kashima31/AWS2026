@@ -1,8 +1,10 @@
 package jp.co.sfrontier.ss3.highandlow;
 
 /**
- * プレイヤーは予測をする
- */
+2
+* プレイヤーが入力した予想を保持する。<br>
+3
+*/
 public class Player {
 
 	private Expectation expectation;

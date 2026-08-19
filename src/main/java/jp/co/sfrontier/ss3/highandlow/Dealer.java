@@ -3,8 +3,9 @@ package jp.co.sfrontier.ss3.highandlow;
 import java.util.List;
 
 /**
- * 1.山札の一番上を引く
- * 2.引いたカードに比較を行う
+ * ハイアンドローゲームのディーラーを表す。<br>
+ * <br>
+ * カードを引く処理およびカードの大小比較を行う。<br>
  */
 public class Dealer {
 	/**
@@ -12,11 +13,15 @@ public class Dealer {
 	 * @param trump 山札
 	 * @return 引いたカードを返す
 	 */
-	public static Card drow(List<Card> trump) {
+	public static Card draw(List<Card> trump) {
 
 		Card card = trump.remove(0);
 
-		System.out.println("引いたカードは" + card.getSuit() + "の" + Card.DisplayNum(card));
+		System.out.println(
+				"引いたカードです。\n" +
+						"-------------\n" +
+						"| " + card.getSuit() + " | " + card.displayNum() + " |\n" +
+						"-------------");
 		System.out.println();
 
 		return card;
@@ -26,23 +31,23 @@ public class Dealer {
 	/**
 	 * 親のカードと子のカードを比較し結果を返す
 	 * @param parentCard 親のカード
-	 * @param chaildCard 子のカード
+	 * @param childCard 子のカード
 	 * @return　比較結果
 	 */
-	public static Expectation Comparison(Card parentCard, Card childCard) {
+	public static Expectation comparison(Card parentCard, Card childCard) {
 
-		int parent = ComparisonNum(parentCard);
-		int child = ComparisonNum(childCard);
+		int parentValue = comparisonNum(parentCard);
+		int childValue = comparisonNum(childCard);
 
-		if (child >= parent) {
-			System.out.println("子のカードのほうが大きいです");
+		if (childValue > parentValue) {
+			System.out.println(parentCard.displayNum() + " < " + childCard.displayNum() + "なので子のカードのほうが大きいです");
 
 			return Expectation.HIGH;
-		} else if (child <= parent) {
-			System.out.println("子のカードのほうが小さいです");
+		} else if (childValue < parentValue) {
+			System.out.println(parentCard.displayNum() + " > " + childCard.displayNum() + "なので子のカードのほうが小さいです");
 			return Expectation.LOW;
 		}
-		System.out.println("どちらのカードも同じ値です");
+		System.out.println(parentCard.displayNum() + " = " + childCard.displayNum() + "なのでどちらのカードも同じ値です");
 		return Expectation.EQUAL;
 
 	}
@@ -54,19 +59,8 @@ public class Dealer {
 	* @param card 比較対象のカード
 	* @return 比較用の数値「Aは14、それ以外はカードの数字」
 	*/
-	private static int ComparisonNum(Card card) {
-		if (card.getNumber() == 1) {
-			return 14;
-		}
-
-		return card.getNumber();
+	private static int comparisonNum(Card card) {
+		return card.getNumber() == 1 ? 14 : card.getNumber();
 	}
-
-	/**
-	* カードの数値を表示用の値に変換する。
-	*
-	* @param card 比較対象のカード
-	* @return 表示用の値を返す
-	*/
 
 }

@@ -1,8 +1,11 @@
 package jp.co.sfrontier.ss3.highandlow;
 
+/**
+ * トランプのカード情報を絵柄ごとに1～13保持するクラスであり、カードの表示用の値を提供する。<br>
+ */
 public class Card {
 	public enum Suit {
-		SPADE(1), DIA(2), CLUB(3), Heart(4),
+		SPADE(1), DIA(2), CLUB(3), HEART(4),
 		;
 
 		private int val;
@@ -13,10 +16,6 @@ public class Card {
 
 		public int getVal() {
 			return val;
-		}
-
-		public void setVal(int val) {
-			this.val = val;
 		}
 
 	}
@@ -36,20 +35,15 @@ public class Card {
 		return number;
 	}
 
-	public void setNumber(int number) {
-		this.number = number;
-	}
-
 	public Suit getSuit() {
 		return suit;
 	}
 
-	public void setSuit(Suit suit) {
-		this.suit = suit;
-	}
-
-	public static String DisplayNum(Card card) {
-		int number = card.getNumber();
+	/**
+	 * A,J,Q,Kには対応する文字列を返し、それ以外は数字を返す。。
+	 * @return 表示用のカードの値
+	 */
+	public String displayNum() {
 		switch (number) {
 		case 1:
 			return "A";
@@ -59,9 +53,10 @@ public class Card {
 			return "Q";
 		case 13:
 			return "K";
-
+		default:
+			return String.valueOf(number);
 		}
-		return String.valueOf(card.getNumber());
+
 	}
 
 }

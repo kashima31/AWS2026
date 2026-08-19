@@ -3,6 +3,10 @@ package jp.co.sfrontier.ss3.highandlow;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,6 +15,15 @@ import java.util.concurrent.ThreadLocalRandom;
 
 import jp.co.sfrontier.ss3.highandlow.Card.Suit;
 
+/**
+ * AWS課題.1<br>
+ * ハイアンドローのゲーム進行する。<br>
+ * <br>
+ * シャッフルされた状態の山札を用意する。<br>
+ * <br>
+ * 1ゲームごとに年,月,日,親のカード（カードの絵柄,数字）,子のカード（絵柄,数字）,勝敗をCSVファイルにUTF-8形式で記録する。<br>
+ * 
+ */
 public class Kadai1 {
 
 	static int count = 0;
@@ -26,12 +39,42 @@ public class Kadai1 {
 		//ゲームで使用する山札を用意する
 		init();
 
+		System.out.println("""
+				----------------------------
+				| ルール説明               |
+				----------------------------
+				| 次に引くカードが         |
+				| 親のカードより           |
+				| 大きい・等しい・小さいの |
+				| どれかを予想します       |
+				|                          |
+				| 予想が当たれば勝ち       |
+				| 外れたら負けです         |
+				|                          |
+				| Aは14として扱います      |
+				----------------------------
+				""");
+
 		Card parentCard = null;
 		for (;;) {
 			parentCard = play(parentCard, args[0]);
 
 			if (!isContinue()) {
 				break;
+			}
+
+			if (parentCard == null && trump.size() < 2
+					|| parentCard != null && trump.size() < 1) {
+
+				init();
+
+				System.out.println("""
+					----------------------
+					|                    |
+					|山札を元に戻しますね|
+					|                    |
+					----------------------
+					""");
 			}
 
 		}
@@ -44,53 +87,87 @@ public class Kadai1 {
 	/**
 	 * プレイヤーのスコアを記録する。
 	 */
-	private static void record(String pas, Card perentCard, Card childCard, int result) {
+	private static void record(String path, Card parentCard, Card childCard, String result) {
 		// TODO 自動生成されたメソッド・スタブ
 
 		int year = LocalDateTime.now().getYear();
 		int month = LocalDateTime.now().getMonthValue();
 		int day = LocalDateTime.now().getDayOfMonth();
 
+		FileWriter fw = null;
+		BufferedWriter bufferfw = null;
+
 		try {
-			FileWriter fw = new FileWriter(pas, true);
-			BufferedWriter bufferfw = new BufferedWriter(fw);
+			fw = new FileWriter(path, true);
+			bufferfw = Files.newBufferedWriter(Paths.get(path), StandardCharsets.UTF_8, StandardOpenOption.APPEND);
 			bufferfw.append(String.valueOf(year));
 			bufferfw.append(",");
 			bufferfw.append(String.valueOf(month));
 			bufferfw.append(",");
 			bufferfw.append(String.valueOf(day));
 			bufferfw.append(",");
-			bufferfw.append(String.valueOf(perentCard.getSuit() + "," + Card.DisplayNum(perentCard)));
+			bufferfw.append(String.valueOf(parentCard.getSuit() + "," + parentCard.displayNum()));
 			bufferfw.append(",");
-			bufferfw.append(String.valueOf(childCard.getSuit() + "," + Card.DisplayNum(childCard)));
+			bufferfw.append(String.valueOf(childCard.getSuit() + "," + childCard.displayNum()));
 			bufferfw.append(",");
 			bufferfw.append(String.valueOf(result));
 			bufferfw.newLine();
 
-			bufferfw.close();
 		} catch (IOException e) {
 			// TODO 自動生成された catch ブロック
 			e.printStackTrace();
+		} finally {
+			if (bufferfw != null) {
+				try {
+					fw.close();
+					bufferfw.close();
+				} catch (IOException e) {
+					// TODO 自動生成された catch ブロック
+					e.printStackTrace();
+				}
+			}
 		}
 
 	}
 
 	/**
-	 * プレイヤーの予想を入力させ、予測を返す
+	 * プレイヤーに次引くカードが親のカードより大きいのか予想をさせ、入力をさせる
 	 * @param expectation
 	 */
-	private static Expectation playerScaner(Expectation expectation) {
+	private static Expectation playerScanner(Expectation expectation) {
+
+		int value = 0;
 
 		// TODO 自動生成されたメソッド・スタブ
 		Scanner scanner = new Scanner(System.in);
 		System.out.println("次のカードは現在のカードと比べてどうなるか予想してください。");
-		System.out.println("1: HIGH（大きい）");
-		System.out.println("2: EQUAL（等しい）");
-		System.out.println("3: LOW（小さい）");
+		System.out.println("""
+				-------------------------------------
+				| 次のカードは現在のカードと比べて  |
+				| どうなるか予想してください。      |
+				-------------------------------------
+				| 1: HIGH （大きい）                |
+				| 2: EQUAL（等しい)                 |
+				| 3: LOW  （小さい）                |
+				-------------------------------------
+				""");
+
 		System.out.print("予想する数字を入力してください->");
-		String value = scanner.nextLine();
+
+		for (boolean x = false; x == false;) {
+
+			value = scanner.nextInt();
+
+			if (value > 0 && value <= 3) {
+				x = true;
+			} else {
+				System.out.print("正しい値を入力してください->");
+			}
+
+		}
+
 		for (Expectation e : Expectation.values()) {
-			if (e.getVal() == Integer.parseInt(value)) {
+			if (e.getVal() == value) {
 				expectation = e;
 				break;
 			}
@@ -106,22 +183,26 @@ public class Kadai1 {
 	private static boolean isContinue() {
 		Scanner scanner = new Scanner(System.in);
 
-		System.out.println("ゲームを続けますか？");
-		System.out.println("1: ゲームを続ける");
-		System.out.println("0: ゲームをやめる");
+		System.out.println("""
+				-----------------------
+				| ゲームを続けますか？|
+				-----------------------
+				| 1: ゲームを続ける   |
+				| 2: ゲームをやめる   |
+				-----------------------
+				""");
 		System.out.print("->");
 
 		while (true) {
 			String value = scanner.nextLine();
 
 			if (value.equals("1")) {
-				System.out.println("ゲームを続けます");
+				System.out.println("ゲームを続けます\n");
 				return true;
-			} else if (value.equals("0")) {
+			} else if (value.equals("2")) {
 				return false;
 			} else {
-				System.out.println("正しい入力をお願いします。");
-				System.out.print("->");
+				System.out.print("正しい入力をお願いします->");
 			}
 
 		}
@@ -134,40 +215,49 @@ public class Kadai1 {
 	public static void finish() {
 
 		System.out.println("お疲れさまでした。");
-		System.out.println("本日は" + count + "回勝利することができました。");
+		System.out.println("本日は " + count + "回 勝利することができました。");
 
 	}
 
 	/**
 	 * ゲームの進行を行う
 	 */
-	private static Card play(Card parentCard, String pas) {
+	private static Card play(Card parentCard, String path) {
 		//ディーラークラスに親のカードを引かせる
 		if (parentCard == null) {
-			parentCard = Dealer.drow(trump);
+			System.out.print("親が");
+			parentCard = Dealer.draw(trump);
+		} else {
+			System.out.println(
+					"次の親のカードです。\n" +
+							"-------------\n" +
+							"| " + parentCard.getSuit() + " | " + parentCard.displayNum() + " |\n" +
+							"-------------\n");
 		}
 
 		//プレイヤーの入力を促す
-		expectation = playerScaner(expectation);
+		expectation = playerScanner(expectation);
 
-		System.out.println("あなたの予想は" + expectation + "ですね");
+		System.out.println("あなたの予想は " + expectation + " ですね");
 		System.out.println();
 
 		//ディーラークラスに子のカードを引かせる
-		Card childCard = Dealer.drow(trump);
+		System.out.print("子が");
+		Card childCard = Dealer.draw(trump);
 
-		Expectation Result = Dealer.Comparison(parentCard, childCard);
+		Expectation result = Dealer.comparison(parentCard, childCard);
 
-		if (expectation.equals(Result)) {
-			record(pas, parentCard, childCard, 1);
+		if (expectation.equals(result)) {
+			record(path, parentCard, childCard, "勝ち");
 			count++;
+			System.out.println("現在の勝ち数 -> " + count + "\n");
+			return childCard;
 		} else {
-			record(pas, parentCard, childCard, 0);
+			record(path, parentCard, childCard, "負け");
+			System.out.println("現在の勝ち数 -> " + count + "\n");
+			return null;
 		}
 
-		System.out.println(count);
-
-		return childCard;
 	}
 
 	/**

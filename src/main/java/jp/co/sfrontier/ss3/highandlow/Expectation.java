@@ -1,11 +1,13 @@
 package jp.co.sfrontier.ss3.highandlow;
 
-public enum Expectation{
-	HIGH(1),
-	EQUAL(2),
-	LOW(3),
+/**
+ * 予想を管理する<br>
+ * 
+*/
+public enum Expectation {
+	HIGH(1), EQUAL(2), LOW(3),
 	;
-	
+
 	private int val;
 
 	private Expectation(int val) {
@@ -16,7 +18,4 @@ public enum Expectation{
 		return val;
 	}
 
-	public void setVal(int val) {
-		this.val = val;
-	}
 }
